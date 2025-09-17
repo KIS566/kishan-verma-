@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Animation Login Form</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+    
+    :root {
+      --white-color: hsl(0, 0%, 100%);
+      --black-color: hsl(0, 0%, 0%);
+      --primary-color: hsl(240, 60%, 60%);
+      --primary-light: hsl(240, 60%, 70%);
+      --primary-dark: hsl(240, 60%, 50%);
+      --body-font: "Poppins", sans-serif; 
+      --h1-font-size: 2rem;
+      --normal-font-size: 1rem;
+      --small-font-size: .813rem;
+      --font-medium: 500; 
+      --font-semibold: 600;
+    }
+
+    * {
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+    }
+
+    body,
+    input,
+    button {
+      font-size: var(--normal-font-size);
+      font-family: var(--body-font);
+    }
+
+    body {
+      color: var(--white-color);
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(0, 4, 40, 0.8), rgba(0, 78, 146, 0.8));
+    }
+
+    input,
+    button {
+      border: none;
+      outline: none;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .login-container {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Background video with overlay */
+    .login__bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: -2;
+    }
+
+    .video-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, rgba(70, 70, 200, 0.3), rgba(10, 10, 50, 0.5));
+      z-index: -1;
+    }
+
+    /* Forms container */
+    .forms-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Login Form */
+    .login__form {
+      position: absolute;
+      background-color: hsla(0, 0%, 10%, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 1.5rem;
+      backdrop-filter: blur(16px) saturate(180%);
+      padding: 3rem 2rem;
+      color: var(--white-color);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      max-width: 420px;
+      width: 90%;
+      transition: all 0.6s ease-in-out;
+    }
+
+    .login-form {
+      transform: translateX(0);
+      opacity: 1;
+      z-index: 2;
+    }
+
+    .register-form {
+      transform: translateX(100vw);
+      opacity: 0;
+      z-index: 1;
+    }
+
+    /* When register form is active */
+    .register-active .login-form {
+      transform: translateX(-100vw);
+      opacity: 0;
+    }
+
+    .register-active .register-form {
+      transform: translateX(0);
+      opacity: 1;
+      z-index: 3;
+    }
+
+    .login__title {
+      text-align: center;
+      font-size: var(--h1-font-size);
+      font-weight: var(--font-semibold);
+      margin-bottom: 2rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+
+    .login__title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(to right, var(--primary-light), var(--primary-dark));
+      border-radius: 3px;
+    }
+
+    .login__inputs, .login__box {
+      display: grid;
+    }
+
+    .login__inputs {
+      row-gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .login__box {
+      grid-template-columns: max-content 1fr max-content;
+      column-gap: 0.75rem;
+      align-items: center;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      padding-inline: 1.25rem;
+      border-radius: 3rem;
+      transition: all 0.3s ease;
+    }
+
+    .login__box:focus-within {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 10px rgba(100, 100, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .login__icon, .login__eye {
+      font-size: 1.25rem;
+      transition: color 0.3s ease;
+    }
+
+    .login__box:focus-within .login__icon {
+      color: var(--primary-light);
+    }
+
+    .login__input {
+      width: 100%;
+      padding-block: 1rem;
+      background: none;
+      color: var(--white-color);
+    }
+
+    .login__input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .login__eye {
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.7);
+      transition: all 0.3s ease;
+    }
+
+    .login__eye:hover {
+      color: var(--white-color);
+      transform: scale(1.1);
+    }
+
+    .login__check, .login__check-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .login__check {
+      margin-bottom: 1.5rem;
+    }
+
+    .login__check-box {
+      column-gap: 0.5rem;
+    }
+
+    .login__check-input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    .login__check-label {
+      font-size: var(--small-font-size);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .login__forgot {
+      color: var(--white-color);
+      font-size: var(--small-font-size);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .login__forgot::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--white-color);
+      transition: width 0.3s ease;
+    }
+
+    .login__forgot:hover::after {
+      width: 100%;
+    }
+
+    .login__button {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 3rem;
+      background: linear-gradient(to right, var(--primary-light), var(--primary-dark));
+      color: var(--white-color);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      margin-bottom: 2rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login__button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: all 0.5s ease;
+    }
+
+    .login__button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .login__button:hover::before {
+      left: 100%;
+    }
+
+    .login__button:active {
+      transform: translateY(0);
+    }
+
+    .login__register {
+      text-align: center;
+      font-size: var(--small-font-size);
+    }
+
+    .login__register a {
+      color: var(--primary-light);
+      font-weight: var(--font-semibold);
+      transition: all 0.3s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .login__register a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--primary-light);
+      transition: width 0.3s ease;
+    }
+
+    .login__register a:hover::after {
+      width: 100%;
+    }
+
+    /* Back to login link */
+    .back-to-login {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: var(--small-font-size);
+    }
+
+    .back-to-login a {
+      color: var(--primary-light);
+      font-weight: var(--font-semibold);
+      transition: all 0.3s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .back-to-login a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--primary-light);
+      transition: width 0.3s ease;
+    }
+
+    .back-to-login a:hover::after {
+      width: 100%;
+    }
+
+    /* Particles effect */
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-1000px) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive design */
+    @media screen and (max-width: 480px) {
+      .login__form {
+        padding: 2rem 1.5rem;
+      }
+      
+      .login__title {
+        font-size: 1.75rem;
+      }
+    }
+
+    @media screen and (max-width: 360px) {
+      .login__check {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container" id="loginContainer">
+<!-- Background video -->
+<video autoplay muted loop playsinline id="bgVideo" class="login__bg">
+  <source src="https://github.com/KIS566/Kishan-verma/raw/main/Zhang%20Xiao%20fan%20and%20Lu%20Xuqi%20kiss%20Seen%20%23shorts%20%23donghua.mp4" type="video/mp4">
+</video>
+
+<!-- Overlay -->
+<div class="video-overlay"></div>
+
+<!-- Permission button (pehle dikhayenge, allow karne ke baad gayab) -->
+<div id="soundPermission" style="
+  position:absolute;
+  top:20px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,0.6);
+  color:#fff; padding:10px 20px;
+  border-radius:8px; cursor:pointer;
+  z-index:1000; font-family:sans-serif;">
+  🔊 Allow Video Sound
+</div>
+
+
+
+    <!-- Particles effect -->
+    <div class="particles" id="particles"></div>
+
+    <div class="forms-container">
+      <!-- Login Form -->
+      <form action="" class="login__form login-form" id="loginForm">
+        <h1 class="login__title">Welcome Back</h1>
+
+        <div class="login__inputs">
+          <div class="login__box">
+            <i class="ri-user-3-line login__icon"></i>
+            <input type="text" placeholder="Username" required class="login__input" id="username">
+          </div>
+
+          <div class="login__box">
+            <i class="ri-lock-2-line login__icon"></i>
+            <input type="password" placeholder="Password" required class="login__input" id="password">
+            <i class="ri-eye-off-line login__eye" id="togglePassword"></i>
+          </div>
+        </div>
+
+        <div class="login__check">
+          <div class="login__check-box">
+            <input type="checkbox" class="login__check-input" id="remember">
+            <label for="remember" class="login__check-label">Remember me</label>
+          </div>
+
+          <a href="#" class="login__forgot">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="login__button">Login</button>
+
+        <div class="login__register">
+          Don't have an account? <a id="show-register">Register Now</a>
+        </div>
+      </form>
+
+      <!-- Registration Form -->
+      <form action="" class="login__form register-form" id="registerForm">
+        <h1 class="login__title">Create Account</h1>
+
+        <div class="login__inputs">
+          <div class="login__box">
+            <i class="ri-user-3-line login__icon"></i>
+            <input type="text" placeholder="Full Name" required class="login__input" id="fullname">
+          </div>
+
+          <div class="login__box">
+            <i class="ri-mail-line login__icon"></i>
+            <input type="email" placeholder="Email Address" required class="login__input" id="email">
+          </div>
+
+          <div class="login__box">
+            <i class="ri-lock-2-line login__icon"></i>
+            <input type="password" placeholder="Password" required class="login__input" id="reg-password">
+            <i class="ri-eye-off-line login__eye" id="toggleRegPassword"></i>
+          </div>
+
+          <div class="login__box">
+            <i class="ri-lock-2-line login__icon"></i>
+            <input type="password" placeholder="Confirm Password" required class="login__input" id="confirm-password">
+            <i class="ri-eye-off-line login__eye" id="toggleConfirmPassword"></i>
+          </div>
+        </div>
+
+        <div class="login__check">
+          <div class="login__check-box">
+            <input type="checkbox" class="login__check-input" id="terms">
+            <label for="terms" class="login__check-label">I agree to the terms & conditions</label>
+          </div>
+        </div>
+
+        <button type="submit" class="login__button">Register</button>
+
+        <div class="back-to-login">
+          Already have an account? <a id="show-login">Sign In</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Password visibility toggle
+    const togglePassword = document.querySelector('#togglePassword');
+    const password = document.querySelector('#password');
+    
+    togglePassword.addEventListener('click', function () {
+      // Toggle the type attribute
+      const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+      password.setAttribute('type', type);
+      
+      // Toggle the icon
+      this.classList.toggle('ri-eye-line');
+      this.classList.toggle('ri-eye-off-line');
+    });
+    
+    // Registration form password toggle
+    const toggleRegPassword = document.querySelector('#toggleRegPassword');
+    const regPassword = document.querySelector('#reg-password');
+    
+    toggleRegPassword.addEventListener('click', function () {
+      const type = regPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+      regPassword.setAttribute('type', type);
+      this.classList.toggle('ri-eye-line');
+      this.classList.toggle('ri-eye-off-line');
+    });
+    
+    // Confirm password toggle
+    const toggleConfirmPassword = document.querySelector('#toggleConfirmPassword');
+    const confirmPassword = document.querySelector('#confirm-password');
+    
+    toggleConfirmPassword.addEventListener('click', function () {
+      const type = confirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+      confirmPassword.setAttribute('type', type);
+      this.classList.toggle('ri-eye-line');
+      this.classList.toggle('ri-eye-off-line');
+    });
+    
+    // Form validation
+    const loginForm = document.getElementById('loginForm');
+    
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      if(username.trim() === '') {
+        alert('Please enter your username');
+        return;
+      }
+      
+      if(password.length < 6) {
+        alert('Password must be at least 6 characters long');
+        return;
+      }
+      
+      // Simulate successful login
+      this.classList.add('loading');
+      const button = this.querySelector('.login__button');
+      button.textContent = 'Logging in...';
+      
+      setTimeout(() => {
+        alert('Login successful!');
+        button.textContent = 'Login';
+        this.classList.remove('loading');
+        this.reset();
+      }, 1500);
+    });
+    
+    // Registration form validation
+    const registerForm = document.getElementById('registerForm');
+    
+    registerForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const fullname = document.getElementById('fullname').value;
+      const email = document.getElementById('email').value;
+      const regPassword = document.getElementById('reg-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const terms = document.getElementById('terms').checked;
+      
+      if(fullname.trim() === '') {
+        alert('Please enter your full name');
+        return;
+      }
+      
+      if(!isValidEmail(email)) {
+        alert('Please enter a valid email address');
+        return;
+      }
+      
+      if(regPassword.length < 6) {
+        alert('Password must be at least 6 characters long');
+        return;
+      }
+      
+      if(regPassword !== confirmPassword) {
+        alert('Passwords do not match');
+        return;
+      }
+      
+      if(!terms) {
+        alert('You must agree to the terms and conditions');
+        return;
+      }
+      
+      // Simulate successful registration
+      this.classList.add('loading');
+      const button = this.querySelector('.login__button');
+      button.textContent = 'Creating Account...';
+      
+      setTimeout(() => {
+        alert('Registration successful!');
+        button.textContent = 'Register';
+        this.classList.remove('loading');
+        this.reset();
+        
+        // Switch back to login form after successful registration
+        showLoginForm();
+      }, 1500);
+    });
+    
+    function isValidEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    
+    // Toggle between login and register forms
+    const showRegisterLink = document.getElementById('show-register');
+    const showLoginLink = document.getElementById('show-login');
+    const loginContainer = document.getElementById('loginContainer');
+    
+    showRegisterLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      showRegisterForm();
+    });
+    
+    showLoginLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      showLoginForm();
+    });
+    
+    function showRegisterForm() {
+      loginContainer.classList.add('register-active');
+    }
+    
+    function showLoginForm() {
+      loginContainer.classList.remove('register-active');
+    }
+    
+    // Create particles effect
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const numberOfParticles = 30;
+      
+      for (let i = 0; i < numberOfParticles; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random size between 3-8px
+        const size = Math.random() * 5 + 3;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        
+        // Random position
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        
+        // Random animation duration
+        const duration = Math.random() * 10 + 15;
+        particle.style.animationDuration = `${duration}s`;
+        
+        // Random delay
+        particle.style.animationDelay = `${Math.random() * 5}s`;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Initialize particles when page loads
+    window.addEventListener('load', createParticles);
+    
+    
+    
+    const video = document.getElementById("bgVideo");
+const soundBtn = document.getElementById("soundPermission");
+
+soundBtn.addEventListener("click", () => {
+  // Mute हटाओ और दोबारा play करो
+  video.muted = false;
+  video.play().then(() => {
+    soundBtn.style.display = "none"; // बटन छुपा दो
+  }).catch(err => {
+    alert("Unable to play sound: " + err);
+  });
+});
+
+  </script>
+</body>
+</html>
